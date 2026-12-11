@@ -140,11 +140,11 @@ def update_summary(path, dates, import_extremes, import_max):
     weekday_low, weekday_high = import_extremes[False]
     weekend_low, weekend_high = import_extremes[True]
     summary = (
-        f"<p>The charts cover {len(dates)} complete days from {period}. "
-        f"Average import prices peaked at {describe(weekday_high)} on weekdays and "
-        f"{describe(weekend_high)} on weekends. The cheapest average slots were "
-        f"{describe(weekday_low)} on weekdays and {describe(weekend_low)} on weekends. "
-        f"The highest individual import price was {import_max:g}p/kWh.</p>"
+        f"<p>I have a full set of prices for {len(dates)} days from {period}. "
+        f"On an average weekday, buying from the grid was cheapest at {describe(weekday_low)} "
+        f"and most expensive at {describe(weekday_high)}. At weekends, the cheapest time was "
+        f"{describe(weekend_low)} and the most expensive was {describe(weekend_high)}. "
+        f"The highest import price I recorded was {import_max:g}p/kWh.</p>"
     )
     start, end = "<!-- archive-summary:start -->", "<!-- archive-summary:end -->"
     before, section = path.read_text(encoding="utf-8").split(start, 1)

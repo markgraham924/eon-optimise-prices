@@ -4,13 +4,13 @@ const time=s=>dt(s,{hour:'2-digit',minute:'2-digit'}), dayLabel=d=>new Intl.Date
 
 async function load(){
  try{const r=await fetch('data/north-west.json',{cache:'no-store'});if(!r.ok)throw Error(`HTTP ${r.status}`);state.data=await r.json();setup();render()}
- catch(e){$('#freshness').textContent='Price data is temporarily unavailable';document.body.classList.add('load-error')}
+ catch(e){$('#freshness').textContent='The prices couldn’t load';document.body.classList.add('load-error')}
 }
 function setup(){
- const days=state.data.days;$('#archive-coverage').textContent=days.length?`Price history: ${dayLabel(days[0])} to ${dayLabel(days.at(-1))} · ${days.length} dates. The first and last dates may be incomplete. Saved forecast slots may differ from the final rate.`:'No price history available.';
+ const days=state.data.days;$('#archive-coverage').textContent=days.length?`Browse ${days.length} dates from ${dayLabel(days[0])} to ${dayLabel(days.at(-1))}. Some dates may have only part of the day.`:'There are no saved prices yet.';
  const d=$('#day');state.data.days.forEach(x=>d.add(new Option(dayLabel(x),x)));state.day=state.data.channels.import.findLast(row=>row.quality!=='forecast')?.day??days.at(-1);d.value=state.day;d.onchange=()=>{state.day=d.value;render()};
  document.querySelectorAll('[data-channel]').forEach(b=>b.onclick=()=>{state.channel=b.dataset.channel;document.querySelectorAll('[data-channel]').forEach(x=>x.classList.toggle('active',x===b));render()});
- const observed=new Date(state.data.observed_at);$('#freshness').textContent=`Archive last checked ${new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/London'}).format(observed)}`;
+ const observed=new Date(state.data.observed_at);$('#freshness').textContent=`Last fetched from E.ON on ${new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/London'}).format(observed)}`;
  window.addEventListener('resize',draw);const c=$('#price-chart');c.addEventListener('mousemove',move);c.addEventListener('mouseleave',()=>{$('#tooltip').hidden=true;state.hover=-1;draw()});
 }
 function render(){
@@ -20,13 +20,13 @@ function renderLatestObservation(){
  const imports=state.data.channels.import;
  const exports=new Map(state.data.channels.export.filter(row=>row.quality!=='forecast').map(row=>[row.start,row]));
  const latest=imports.findLast(row=>row.quality!=='forecast'&&exports.has(row.start));
- if(!latest){$('#current-period').textContent='No observed slots available';return}
+ if(!latest){$('#current-period').textContent='No confirmed prices yet';return}
  $('#current-import').textContent=fmt(latest.latest);
  $('#current-export').textContent=fmt(exports.get(latest.start).latest);
  $('#current-period').textContent=`${dayLabel(latest.day)} · ${time(latest.start)}–${time(latest.end)}`;
 }
 function renderStats(){
- const a=state.points;if(!a.length){$('#stats').innerHTML='';return}const vals=a.map(x=>x.latest),changed=a.filter(x=>x.changes>0);const cards=[['Average of shown rates',fmt(vals.reduce((x,y)=>x+y,0)/vals.length)],['Lowest slot',`${fmt(Math.min(...vals))} · ${time(a[vals.indexOf(Math.min(...vals))].start)}`],['Highest slot',`${fmt(Math.max(...vals))} · ${time(a[vals.indexOf(Math.max(...vals))].start)}`],['Revised slots',`${changed.length} of ${a.length}`]];$('#stats').innerHTML=cards.map(([k,v])=>`<div class="stat"><span>${k}</span><strong>${v}</strong></div>`).join('')
+ const a=state.points;if(!a.length){$('#stats').innerHTML='';return}const vals=a.map(x=>x.latest),changed=a.filter(x=>x.changes>0);const cards=[['Average price shown',fmt(vals.reduce((x,y)=>x+y,0)/vals.length)],['Lowest price',`${fmt(Math.min(...vals))} · ${time(a[vals.indexOf(Math.min(...vals))].start)}`],['Highest price',`${fmt(Math.max(...vals))} · ${time(a[vals.indexOf(Math.max(...vals))].start)}`],['Half-hours with changes',`${changed.length} of ${a.length}`]];$('#stats').innerHTML=cards.map(([k,v])=>`<div class="stat"><span>${k}</span><strong>${v}</strong></div>`).join('')
 }
 function renderTable(){
  $('#price-table').innerHTML=state.points.map(p=>`<tr><td>${time(p.start)}</td><td><strong>${fmt(p.latest)}</strong></td><td>${fmt(p.first)}</td><td>${p.low===p.high?'—':`${fmt(p.low)} – ${fmt(p.high)}`}</td><td class="${p.changes?'changed':''}">${p.changes||'—'}</td><td>${p.quality==='forecast'?'Forecast':'Observed'}</td></tr>`).join('')||'<tr><td colspan="6">No prices for this day.</td></tr>'

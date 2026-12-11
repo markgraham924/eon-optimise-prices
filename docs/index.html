@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Historical archive of E.ON Next Optimise import and export prices observed in North West England.">
+  <meta name="description" content="Half-hourly E.ON Next Optimise prices from one account in North West England, including past rates and changes to forecasts.">
   <title>Optimise Price Watch</title>
   <link rel="stylesheet" href="styles.css?v=trends">
 </head>
@@ -17,21 +17,20 @@
       <div>
         <p class="eyebrow">North West England</p>
         <h1>E.ON Next Optimise prices</h1>
-        <p class="lede">Half-hourly import and export prices, with a history of forecast changes.</p>
+        <p class="lede">Pick a date to see the half-hourly rates for buying electricity from the grid or selling it back, and how those forecasts changed.</p>
         <div class="archive-notice">
-          <strong>Regular updates are ending</strong>
-          <p>I'm switching to Intelligent Octopus Go. The E.ON price history and charts will stay available here as an archive.</p>
+          <p>I started tracking these prices while I was on Next Optimise. I've since switched to Intelligent Octopus Go, but I'm still updating this page while I can get the prices from E.ON.</p>
         </div>
-        <div class="status-line" id="freshness">Loading price archive…</div>
+        <div class="status-line" id="freshness">Loading prices…</div>
         <p id="archive-coverage"></p>
       </div>
       <div class="hero-card" aria-label="Most recent observed prices">
-        <p class="small-label">Most recent observed half hour</p>
+        <p class="small-label">Latest confirmed half-hour</p>
         <div class="current-pair">
           <div><span>Import</span><strong id="current-import">—</strong></div>
           <div><span>Export</span><strong id="current-export">—</strong></div>
         </div>
-        <p class="subtle" id="current-period">Waiting for price data</p>
+        <p class="subtle" id="current-period">Waiting for prices</p>
       </div>
     </div>
   </header>
@@ -46,57 +45,57 @@
     </section>
 
     <section class="shell" id="prices">
-      <div class="section-head"><div><p class="eyebrow">Half-hour prices</p><h2 id="chart-title">Import prices</h2></div><div class="legend"><span><i class="line-dot"></i>Latest</span><span><i class="range-dot"></i>Price range</span></div></div>
+      <div class="section-head"><div><h2 id="chart-title">Import prices</h2></div><div class="legend"><span><i class="line-dot"></i>Latest saved price</span><span><i class="range-dot"></i>Saved price range</span></div></div>
       <div class="chart-card"><canvas id="price-chart" height="380" aria-label="Half-hourly price chart"></canvas><div class="tooltip" id="tooltip" hidden></div></div>
       <div class="stats" id="stats"></div>
-      <p class="chart-note">Future rates are forecasts. Slots saved as forecasts are labelled in the table. The range shows the lowest and highest quotes saved for each half-hour. Times are UK local time and prices are in pence per kWh.</p>
-      <div class="table-wrap"><table><thead><tr><th>Time</th><th>Latest price</th><th>First price</th><th>Price range</th><th>Changes</th><th>At collection</th></tr></thead><tbody id="price-table"></tbody></table></div>
+      <p class="chart-note">A row marked “Forecast” shows the last forecast I saved. The range shows the lowest and highest prices I recorded for that half-hour. All times are UK local time and prices are in pence per kWh.</p>
+      <div class="table-wrap"><table><thead><tr><th>Time</th><th>Latest price</th><th>First price</th><th>Price range</th><th>Changes</th><th>Price type</th></tr></thead><tbody id="price-table"></tbody></table></div>
     </section>
 
     <section class="shell" id="summary">
-      <div class="section-head"><div><h2>What the archive shows</h2></div></div>
+      <div class="section-head"><div><h2>Summary charts</h2></div></div>
       <!-- archive-summary:start -->
-      <p>The charts cover 88 complete days from 12 September to 10 December 2026. Average import prices peaked at 18:00–18:30 (52.9p/kWh) on weekdays and 18:00–18:30 (27.8p/kWh) on weekends. The cheapest average slots were 03:00–03:30 (16.0p/kWh) on weekdays and 04:00–04:30 (14.2p/kWh) on weekends. The highest individual import price was 95p/kWh.</p>
+      <p>I have a full set of prices for 88 days from 12 September to 10 December 2026. On an average weekday, buying from the grid was cheapest at 03:00–03:30 (16.0p/kWh) and most expensive at 18:00–18:30 (52.9p/kWh). At weekends, the cheapest time was 04:00–04:30 (14.2p/kWh) and the most expensive was 18:00–18:30 (27.8p/kWh). The highest import price I recorded was 95p/kWh.</p>
       <!-- archive-summary:end -->
       <div class="archive-charts">
         <figure class="chart-card archive-trends">
           <img src="charts/optimise-import-price-trends.png" width="1680" height="880" loading="lazy" alt="Daily import highs, lows, off-peak averages and seven-day rolling average.">
-          <figcaption>Off-peak is 00:00–06:00 UK time. The rolling average uses seven consecutive complete days. <a href="charts/optimise-import-price-trends.png" download>Download the import price trends chart (PNG)</a></figcaption>
+          <figcaption>Here, off-peak means midnight to 6am. The rolling average uses seven days in a row with no missing prices. <a href="charts/optimise-import-price-trends.png" download>Download import price trends (PNG)</a></figcaption>
         </figure>
         <figure class="chart-card">
           <img src="charts/optimise-daily-price-range.png" width="1680" height="1200" loading="lazy" alt="Daily lows and highs for both import and export prices.">
-          <figcaption><a href="charts/optimise-daily-price-range.png" download>Download the daily price range chart (PNG)</a></figcaption>
+          <figcaption><a href="charts/optimise-daily-price-range.png" download>Download daily price ranges (PNG)</a></figcaption>
         </figure>
         <figure class="chart-card">
           <img src="charts/optimise-weekday-weekend-profile.png" width="1680" height="1200" loading="lazy" alt="Average half-hour import and export prices on weekdays and weekends.">
           <figcaption><a href="charts/optimise-weekday-weekend-profile.png" download>Download the weekday and weekend chart (PNG)</a></figcaption>
         </figure>
       </div>
-      <p class="chart-note">The charts use historical slots from one North West account with the Early Bird Booster. They exclude incomplete days and use equal weighting for each day rather than weighting by electricity use.</p>
+      <p class="chart-note">These are prices from one North West account with the Early Bird Booster. I only include days with a full set of observed import and export prices. Each day counts equally in the averages, however much electricity was used.</p>
     </section>
 
     <section class="band" id="revisions"><div class="shell">
-      <div class="section-head"><div><p class="eyebrow">Forecast changes</p><h2>Recent price changes</h2></div><p class="section-copy">E.ON can change future rates. Each entry compares the first price saved with the latest price for the same half-hour.</p></div>
+      <div class="section-head"><div><h2>Recent price changes</h2></div><p class="section-copy">E.ON can revise its forecasts. For each half-hour below, you can see the first price I saved and the most recent one.</p></div>
       <div class="revision-grid" id="revision-list"></div>
     </div></section>
 
     <section class="shell about" id="about">
-      <div><p class="eyebrow">E.ON, Amber and this website</p><h2>How the prices are published</h2></div>
+      <div><h2>How Optimise prices work</h2></div>
       <div class="about-grid">
-        <article><h3>The Next Optimise app</h3><p>E.ON publishes customer import and export rates in the separate Next Optimise app for iPhone and Android. It uses the Optimise login supplied during onboarding. E.ON says Amber functionality is not available through its other apps. <a href="https://www.eonnext.com/help/next-optimise">App help and download links</a>.</p></article>
-        <article><h3>Amber's UK web dashboard</h3><p>You can also view prices in the <a href="https://app.production.eon-next.amber-international.com.au/">Amber-hosted E.ON web dashboard</a>, which requires a customer login. Its Live Price page calls import “General Usage” and export “Solar Feed-in”. Use “Show Solar Feed-in Prices” or “Show General Usage Prices” to switch the half-hour forecast. Amber supplies the platform behind Next Optimise. <a href="https://www.eonnext.com/blog/wholesale-energy-prices-home-battery-trading">E.ON explains the partnership</a>.</p></article>
-        <article><h3>Forecast, current and past rates</h3><p>The customer feed separates past rates, the current half-hour and future forecasts for import and export. E.ON's published description says prices become fixed when the half-hour starts. Its website describes a rolling 12-hour forecast; this archive has regularly received roughly 24 hours of future rates. A longer visible window is not a price guarantee.</p></article>
-        <article><h3>The refresh around 10am</h3><p>This archive often sees changes to existing forecast rates shortly after 10am UK time. On 7–9 October 2026, changes were first saved between 10:06 and 10:09. New half-hours are also added as the forecast window rolls forward. These are collection times, not E.ON issue times, and they do not establish a fixed daily publication schedule.</p></article>
-        <article><h3>What the unit price includes</h3><p>Next Optimise follows half-hourly wholesale prices and non-commodity costs. The web dashboard labels its current figure “Wholesale Price”, but that label does not establish that it equals a raw exchange price. E.ON has not published the complete calculation in the sources linked here. Import is what you pay for electricity from the grid; export is what you receive for electricity sent to it. The daily standing charge is separate.</p></article>
-        <article><h3>The Early Bird Booster</h3><p>These prices already include the participating customer's booster: 3p/kWh off import from 00:00–06:00 and 3p/kWh added to export from 16:00–19:00. Do not apply it again. E.ON describes the offer as lasting 12 months for its first 1,000 customers. Customers without the booster may see different rates. <a href="https://www.eonnext.com/tariffs/next-optimise">Tariff and booster details</a>.</p></article>
-        <article><h3>Prices and battery plans are different</h3><p>The app's SmartShift plan uses prices, expected solar output and household demand to decide when to charge, hold or export. A plan can change without a tariff rate changing. This website shows supplier rates only; it does not publish a household's battery plan or add estimated prices beyond E.ON's feed.</p></article>
-        <article><h3>How the archive was collected</h3><p>The supplier price feed for one North West customer was checked through Home Assistant at five-minute intervals. A separate export published only prices and their timestamps to GitHub Pages. The timestamp above shows the most recent supplier check included in the archive. Short-lived changes between checks may have been missed.</p></article>
+        <article><h3>Where to find your rates</h3><p>Use the Next Optimise app for iPhone or Android and sign in with the login E.ON gave you when you joined. E.ON says its other apps don’t include the Optimise features that Amber provides. <a href="https://www.eonnext.com/help/next-optimise">App help and downloads</a>.</p></article>
+        <article><h3>The web dashboard</h3><p>You can also sign into the <a href="https://app.production.eon-next.amber-international.com.au/">E.ON web dashboard</a>, which Amber runs. On the Live Price page, “General Usage” means import and “Solar Feed-in” means export. Use “Show Solar Feed-in Prices” or “Show General Usage Prices” to switch forecasts. <a href="https://www.eonnext.com/blog/wholesale-energy-prices-home-battery-trading">E.ON explains how it works with Amber</a>.</p></article>
+        <article><h3>When a price is final</h3><p>E.ON separates past prices, the current half-hour and forecasts. It says a price becomes fixed when that half-hour starts. E.ON describes a rolling 12-hour forecast, though I’ve regularly seen around 24 hours of prices in the feed. Those future prices can still change.</p></article>
+        <article><h3>Changes around 10am</h3><p>I’ve often seen forecasts change just after 10am UK time. From 7 to 9 October 2026, I first logged changes between 10:06 and 10:09. That gives an idea of when I picked them up. E.ON may have issued them earlier, and the timing can vary. New half-hours also appear as the forecast rolls forward.</p></article>
+        <article><h3>What goes into the price</h3><p>The unit rate follows half-hourly wholesale prices and includes other costs. The web dashboard calls its current figure “Wholesale Price”. E.ON’s published information leaves open how that figure relates to the raw exchange price. The daily standing charge is separate.</p></article>
+        <article><h3>The Early Bird Booster</h3><p>The rates here already include the booster on this account. It takes 3p/kWh off import from midnight to 6am and adds 3p/kWh to export from 4pm to 7pm. E.ON describes it as a 12-month offer for its first 1,000 customers. Check your own rates if you joined without the booster. <a href="https://www.eonnext.com/tariffs/next-optimise">Tariff and booster details</a>.</p></article>
+        <article><h3>What SmartShift does</h3><p>SmartShift uses prices, expected solar generation and household demand to decide when to charge, hold or export. It can change the battery plan even when the tariff rates stay the same. This page shows the prices E.ON sent.</p></article>
+        <article><h3>How I collect the prices</h3><p>I originally checked the E.ON feed through Home Assistant every five minutes. The site now checks E.ON directly at 10:30am and 9pm UK time. The timestamp at the top shows when I last got prices for this page. Some forecast changes may come and go between checks.</p></article>
       </div>
-      <details class="price-details"><summary>More about the website labels</summary><p>The Amber dashboard also shows price categories such as “Very low prices”, a “renewables in grid” figure and usage history. Its renewable figure can exceed 100%; it should not be read as the percentage of your household consumption supplied by renewables. The exact calculation behind that figure is not documented in the sources checked here.</p><p>The UK dashboard and <a href="https://www.amber.com.au/">Amber's Australian company website</a> are different services. Australian spot-market rules and forecasts should not be assumed to apply to E.ON's UK tariff. This tracker publishes the UK supplier price feed only, without private usage history or additional price predictions.</p></details>
-      <p class="source-note">This independent site contains prices from one North West customer. No account, address, meter, usage, billing or login details are published. Use your own Optimise app or Amber-hosted E.ON dashboard for your rates and E.ON for billing. Details checked 10 October 2026. <a href="legal.html">Data and privacy notes</a>.</p>
+      <details class="price-details"><summary>Other figures in the Amber dashboard</summary><p>The dashboard shows labels such as “Very low prices”, usage history and a “renewables in grid” figure that can go over 100%. That figure refers to the grid. You can find your own electricity use in the usage history. The sources linked here leave the renewables calculation unclear.</p><p>For UK prices, use the E.ON dashboard. <a href="https://www.amber.com.au/">Amber’s Australian site</a> covers a different electricity market.</p></details>
+      <p class="source-note">I run this site independently using prices from one North West account. The public archive contains prices and timestamps. Account, address, meter, usage, billing and login details stay private. Check your own rates in the Optimise app or E.ON dashboard. For billing questions, contact E.ON. Tariff and app details were checked on 10 October 2026. <a href="legal.html">Data and privacy notes</a>.</p>
     </section>
   </main>
-  <footer><div class="shell"><span>Optimise Price Watch</span><span>Prices in p/kWh · Europe/London</span></div></footer>
-  <script src="app.js?v=archive" defer></script>
+  <footer><div class="shell"><span>Optimise Price Watch</span><span>Prices in p/kWh. Times are UK local.</span></div></footer>
+  <script src="app.js?v=copy-20261211" defer></script>
 </body>
 </html>
