@@ -1,5 +1,6 @@
 """Generate shareable archive charts from the public price dataset."""
 
+import argparse
 import json
 from collections import defaultdict
 from datetime import date, datetime, time, timedelta
@@ -123,18 +124,47 @@ def price_trends(complete, path, period):
     plt.close(fig)
 
 
-def main():
-    data = json.loads((DOCS / "data" / "north-west.json").read_text(encoding="utf-8"))
+def slot_time(slot):
+    return f"{slot // 2:02d}:{slot % 2 * 30:02d}"
+
+
+def update_summary(path, dates, import_extremes, import_max):
+    first, last = dates[0], dates[-1]
+    first_month = first.strftime("%B" if first.year == last.year else "%B %Y")
+    period = f"{first.day} {first_month} to {last.day} {last:%B %Y}"
+
+    def describe(extreme):
+        slot, price = extreme
+        return f"{slot_time(slot)}–{slot_time(slot + 1)} ({price:.1f}p/kWh)"
+
+    weekday_low, weekday_high = import_extremes[False]
+    weekend_low, weekend_high = import_extremes[True]
+    summary = (
+        f"<p>The charts cover {len(dates)} complete days from {period}. "
+        f"Average import prices peaked at {describe(weekday_high)} on weekdays and "
+        f"{describe(weekend_high)} on weekends. The cheapest average slots were "
+        f"{describe(weekday_low)} on weekdays and {describe(weekend_low)} on weekends. "
+        f"The highest individual import price was {import_max:g}p/kWh.</p>"
+    )
+    start, end = "<!-- archive-summary:start -->", "<!-- archive-summary:end -->"
+    before, section = path.read_text(encoding="utf-8").split(start, 1)
+    _, after = section.split(end, 1)
+    path.write_text(f"{before}{start}\n      {summary}\n      {end}{after}", encoding="utf-8", newline="\n")
+
+
+def build_charts(docs):
+    data = json.loads((docs / "data" / "north-west.json").read_text(encoding="utf-8"))
     complete = complete_days(data)
     dates = list(complete)
     period = f"{dates[0]:%d %b}–{dates[-1]:%d %b %Y} · {len(dates)} complete days"
-    path = DOCS / "charts"
+    path = docs / "charts"
     path.mkdir(exist_ok=True)
     price_trends(complete, path, period)
 
     fig, axes = figure("How far did prices move each day?",
                        f"E.ON Next Optimise · {period}",
                        "Each bar spans the lowest and highest observed half-hour. Shading marks weekends.")
+    maxima = {}
     for channel, ax, color in zip(DIRECTIONS, axes, (TEAL, ORANGE)):
         prices = [[row["latest"] for row in complete[day][channel]] for day in dates]
         for day in dates:
@@ -142,13 +172,14 @@ def main():
                 ax.axvspan(mdates.date2num(day) - .5, mdates.date2num(day) + 1.5,
                            color="#edf3f3", zorder=0)
         lows, highs = list(map(min, prices)), list(map(max, prices))
+        maxima[channel] = max(highs)
         ax.vlines(dates, lows, highs, color=color, lw=2.5, alpha=.8)
         ax.scatter(dates, lows, s=12, color=color)
         ax.scatter(dates, highs, s=12, color=color)
         ax.set_xlim(mdates.date2num(dates[0]) - 1, mdates.date2num(dates[-1]) + 1)
         ax.xaxis.set_major_locator(mdates.AutoDateLocator(minticks=4, maxticks=9))
         ax.xaxis.set_major_formatter(mdates.DateFormatter("%d %b"))
-        print(channel, "historical min/max:", min(lows), max(highs),
+        print(channel, "historical min/max:", min(lows), maxima[channel],
               "days with a negative slot:", sum(value < 0 for value in lows))
     fig.savefig(path / "optimise-daily-price-range.png")
     plt.close(fig)
@@ -157,6 +188,7 @@ def main():
                        f"E.ON Next Optimise · {period} · UK local time",
                        "Each day counts once. The repeated autumn clock-change slots are averaged within that day.")
     handles = []
+    import_extremes = {}
     for weekend, color in ((False, TEAL), (True, ORANGE)):
         group = [rows for day, rows in complete.items() if (day.weekday() >= 5) == weekend]
         label = "Weekends" if weekend else "Weekdays"
@@ -166,16 +198,21 @@ def main():
             ax.stairs(values, [i / 2 for i in range(49)], baseline=None, color=color, lw=2.2)
             low = min(range(48), key=values.__getitem__)
             high = max(range(48), key=values.__getitem__)
-            print(label, channel, "low / high:", [(f"{i // 2:02d}:{i % 2 * 30:02d}",
-                  round(values[i], 2)) for i in (low, high)])
+            if channel == "import":
+                import_extremes[weekend] = ((low, values[low]), (high, values[high]))
+            print(label, channel, "low / high:", [(slot_time(i), round(values[i], 2))
+                                                   for i in (low, high)])
             ax.set_xlim(0, 24)
             ax.set_xticks(range(0, 25, 3), [f"{h:02d}:00" for h in range(0, 25, 3)])
     fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(.079, .872),
                ncol=2, frameon=False, fontsize=11)
     fig.savefig(path / "optimise-weekday-weekend-profile.png")
     plt.close(fig)
+    update_summary(docs / "index.html", dates, import_extremes, maxima["import"])
     print(period)
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--docs", type=Path, default=DOCS)
+    build_charts(parser.parse_args().docs)

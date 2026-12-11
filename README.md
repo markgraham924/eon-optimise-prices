@@ -20,7 +20,7 @@ Use the full-history `/api/prices/all` endpoint for website refreshes. The exist
 The website date selector covers every retained delivery date, including partial
 boundary days, and keeps all observed revisions. No AgilePredict data is included.
 
-The authenticated E.ON integration remains private. During regular collection, a publisher checked the freshness of both feeds and exported the static price file through the public schema. The summary charts include complete historical days across both channels. GitHub Pages serves the site without any credentials or access to Home Assistant.
+The authenticated E.ON connection stays private. The scheduled publisher refreshes the public price file, then runs `scripts/make_archive_charts.py` to rebuild the three summary charts and the accompanying text from the same snapshot. It publishes them together. A day enters the summary once both import and export have an observed price for every half-hour. GitHub Pages serves the resulting files without credentials.
 
 The current E.ON GraphQL operation accepts a `siteId`, not a DNO-region parameter. Authorization binds accessible sites to the signed-in customer. A multi-region service therefore needs consenting contributors in each region or a documented E.ON regional feed; it must not enumerate or guess other customer site IDs.
 
